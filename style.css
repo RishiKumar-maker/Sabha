@@ -1,0 +1,165 @@
+/* style.css
+   Styles for everything that is HTML (menus, HUD buttons, joystick).
+   The game world itself is drawn by Phaser on the canvas underneath. */
+
+:root {
+  --mud-dark: #3b2a1a;   /* deep mud brown */
+  --mud: #6b4a2f;
+  --mud-light: #a07a48;
+  --leaf: #6aa84f;       /* leaf green */
+  --leaf-dark: #3f7a35;
+  --sunset: #f08a3c;     /* sunset orange */
+  --sunset-deep: #c8553d;
+  --cream: #fff3d6;
+  --font: "Baloo 2", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;                /* the game never scrolls */
+  background: var(--mud-dark);
+  font-family: var(--font);
+  color: var(--cream);
+  overscroll-behavior: none;       /* no pull-to-refresh while playing */
+  touch-action: none;              /* stop the browser from panning/zooming on touch */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Phaser canvas fills the whole screen */
+#game { position: fixed; inset: 0; }
+#game canvas { display: block; }
+
+/* UI layer: lets clicks fall through to the canvas except on real controls */
+#ui-root { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
+
+#boot-error {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px; text-align: center; font-size: 1.2rem;
+  background: var(--mud-dark);
+}
+
+/* ---------- Full-screen menu ---------- */
+.screen {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+           max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  pointer-events: auto;
+  overflow: hidden;
+}
+
+/* Sunset sky, a low sun, and village hills */
+.menu-bg {
+  background:
+    radial-gradient(circle at 50% 88%, #fff0b8 0 9%, rgba(255, 214, 120, 0.55) 9.5% 20%, transparent 21%),
+    linear-gradient(180deg, #ffd27a 0%, #f59a45 42%, #cf5b3a 78%, #7a3a2a 100%);
+}
+.menu-bg::before, .menu-bg::after {
+  content: ""; position: absolute; bottom: -8vh; height: 26vh;
+  background: var(--mud-dark); border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+.menu-bg::before { left: -20vw; width: 85vw; }
+.menu-bg::after  { right: -25vw; width: 90vw; background: #2f4a2a; height: 20vh; }
+
+.card {
+  position: relative; z-index: 1;
+  width: min(420px, 100%);
+  padding: 26px 22px 20px;
+  border-radius: 28px;
+  background: rgba(59, 42, 26, 0.93);
+  box-shadow: 0 10px 0 rgba(30, 20, 10, 0.5);
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(2.6rem, 11vw, 3.6rem);
+  font-weight: 800;
+  line-height: 0.95;
+  color: #ffd27a;
+  text-shadow: 0 4px 0 var(--sunset-deep);
+}
+.subtitle { margin: 6px 0 18px; font-size: 1.1rem; color: var(--cream); opacity: 0.85; }
+
+label { display: block; margin-bottom: 6px; text-align: left; font-weight: 700; }
+
+input {
+  width: 100%; min-height: 52px; padding: 8px 16px;
+  border: 3px solid var(--mud); border-radius: 16px;
+  background: #2a1d12; color: var(--cream);
+  font: 700 1.15rem var(--font);           /* 16px+ stops iPhone zooming into the field */
+  -webkit-user-select: text; user-select: text;
+}
+input:focus-visible { outline: 3px solid #ffd27a; outline-offset: 2px; }
+
+.btn {
+  min-height: 52px; padding: 8px 18px;      /* big enough for thumbs */
+  border: 0; border-bottom: 5px solid var(--mud-dark);
+  border-radius: 16px;
+  background: var(--mud); color: var(--cream);
+  font: 800 1.1rem var(--font);
+  cursor: pointer;
+}
+.btn:active:not(:disabled) { transform: translateY(3px); border-bottom-width: 2px; }
+.btn:focus-visible { outline: 3px solid #ffd27a; outline-offset: 2px; }
+.btn:disabled { background: #54402e; color: #a8927a; border-bottom-color: #3b2a1a; cursor: not-allowed; }
+.btn.primary { width: 100%; margin-top: 14px; background: var(--leaf); border-bottom-color: var(--leaf-dark); color: #12300d; }
+
+.row { display: flex; gap: 10px; margin-top: 12px; }
+.row .btn { flex: 1; }
+.hint { margin: 14px 0 0; font-size: 0.95rem; opacity: 0.7; }
+
+/* ---------- In-game HUD ---------- */
+.hud {
+  position: absolute; inset: 0; pointer-events: none;
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+           max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+}
+.hud-chip, .hud-btn, .hud-hint {
+  position: absolute;
+  background: rgba(59, 42, 26, 0.75); color: var(--cream);
+  border-radius: 14px; font: 700 1rem var(--font);
+}
+.hud-chip { top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); padding: 6px 12px; }
+.hud-btn {
+  top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right));
+  min-width: 48px; min-height: 48px; padding: 6px 14px;
+  border: 0; pointer-events: auto; cursor: pointer;
+}
+.hud-btn:active { background: rgba(107, 74, 47, 0.95); }
+.hud-hint {
+  left: 50%; transform: translateX(-50%);
+  bottom: max(14px, env(safe-area-inset-bottom));
+  padding: 6px 14px; white-space: nowrap; opacity: 0.85;
+}
+@media (pointer: coarse) { .hud-hint { display: none; } }  /* phones don't have a keyboard */
+
+/* ---------- Touch joystick (floating, left half of the screen) ---------- */
+.joy-zone {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 50%;
+  pointer-events: auto; touch-action: none;
+}
+.joy-base {
+  position: absolute; left: 0; top: 0;       /* JS moves it with transform */
+  border-radius: 50%;
+  background: rgba(255, 243, 214, 0.14);
+  border: 3px solid rgba(255, 243, 214, 0.45);
+  opacity: 0.5; transition: opacity 0.15s;
+  will-change: transform; pointer-events: none;
+}
+.joy-base.active { opacity: 1; }
+.joy-knob {
+  position: absolute; left: 50%; top: 50%;
+  width: 50px; height: 50px; margin: -25px 0 0 -25px;
+  border-radius: 50%;
+  background: rgba(255, 243, 214, 0.88);
+  box-shadow: 0 3px 0 rgba(59, 42, 26, 0.5);
+  will-change: transform;
+}
