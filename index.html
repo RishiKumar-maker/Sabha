@@ -22,8 +22,9 @@
 
   <div id="boot-error" hidden>Could not load Phaser. Check your internet connection and refresh the page.</div>
 
-  <!-- Libraries, pinned to exact versions. (PeerJS is added in Stage 2.) -->
+  <!-- Libraries, pinned to exact versions -->
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script>if (!window.Phaser) document.getElementById('boot-error').hidden = false;</script>
 
   <!-- Our game code (ES modules) -->
